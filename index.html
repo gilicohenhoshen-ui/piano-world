@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111126">
+<title>Piano World 🎹</title>
+<style>
+:root{color-scheme:dark;--bg:#101024;--panel:#1b1b39;--pink:#ff5ca8;--cyan:#59e1e8;--gold:#ffd36a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,Arial,sans-serif;background:radial-gradient(circle at 50% 0,#33305e 0,#17172f 42%,#0c0c1b 100%);color:#fff}
+main{width:min(960px,94vw);margin:auto;padding:28px 0 40px}.top{text-align:center}.logo{font-size:clamp(2rem,6vw,3.8rem);font-weight:900;letter-spacing:-2px;margin:4px 0}.logo span{color:var(--pink)}.sub{color:#c4c4df;margin:0 0 20px}
+.panel{background:#191932dd;border:1px solid #ffffff1c;border-radius:22px;padding:18px;box-shadow:0 16px 50px #0005}
+.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}.stat{background:#ffffff0c;border:1px solid #ffffff18;border-radius:14px;padding:10px 18px;min-width:112px;text-align:center}.stat small{display:block;color:#aaaacb}.stat b{font-size:1.35rem}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:800;font-size:1rem;cursor:pointer;background:linear-gradient(100deg,var(--pink),#a66bff);color:#fff}.btn.secondary{background:#303052;border:1px solid #ffffff25}.btn:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.game-wrap{width:min(460px,100%);margin:18px auto 0}.game{height:480px;max-height:62vh;min-height:350px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px;background:#080817;border:1px solid #ffffff25;border-radius:18px;overflow:hidden;position:relative;touch-action:manipulation}
+.lane{position:relative;background:linear-gradient(#252545,#17172e);border-radius:10px;overflow:hidden}.tile{position:absolute;left:5px;right:5px;height:78px;top:-90px;border-radius:10px;background:linear-gradient(135deg,#72f3f1,#548cff);box-shadow:0 5px 20px #4adbe966;cursor:pointer;border:2px solid #c8ffff;transition:filter .08s}.tile.hit{filter:brightness(1.7)}.tile:after{content:"";position:absolute;inset:7px;border:1px solid #ffffff88;border-radius:6px}.hitline{position:absolute;bottom:45px;left:0;right:0;border-top:2px dashed #ffdf83aa;pointer-events:none}.hint{text-align:center;color:#bdbdd8;font-size:.92rem;margin:12px 0 0}.message{min-height:28px;text-align:center;color:var(--gold);font-weight:700;margin:8px}.footer{text-align:center;color:#8888ad;font-size:.82rem;margin-top:18px}
+@media(max-width:520px){main{padding-top:18px}.panel{padding:12px}.game{height:58vh;min-height:340px}.stat{min-width:90px;padding:8px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="logo">Piano <span>World</span> 🎹</div><p class="sub">תפסי את הקצב — ולחצי על האריחים בזמן!</p></header>
+<section class="panel">
+<div class="stats">
+ <div class="stat"><small>ניקוד</small><b id="score">0</b></div>
+ <div class="stat"><small>רצף</small><b id="streak">0</b></div>
+ <div class="stat"><small>שיא אישי</small><b id="best">0</b></div>
+</div>
+<div class="controls"><button class="btn" id="start">התחלת משחק</button><button class="btn secondary" id="restart">משחק מחדש</button></div>
+<div class="message" id="message" aria-live="polite">לחצי על ״התחלת משחק״ כדי להתחיל 🎶</div>
+<div class="game-wrap"><div class="game" id="game" aria-label="ארבעה נתיבי משחק">
+ <div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div><div class="hitline"></div>
+</div></div>
+<p class="hint">אפשר ללחוץ עם העכבר או לגעת במסך. אל תפספסי אריח!</p>
+</section>
+<p class="footer">Piano World · משחק מקורי עם מנגינות צליל קצרות שנוצרות בזמן המשחק</p>
+</main>
+<script>
+(()=>{
+const game=document.getElementById('game'),lanes=[...document.querySelectorAll('.lane')],scoreEl=document.getElementById('score'),streakEl=document.getElementById('streak'),bestEl=document.getElementById('best'),msg=document.getElementById('message');
+let score=0,streak=0,best=Number(localStorage.getItem('pianoWorldBest')||0),running=false,tiles=[],last=0,spawn=0,raf=0,speed=1850;
+bestEl.textContent=best;
+const audio=window.AudioContext||window.webkitAudioContext;let ctx;
+function tone(freq=440){if(!audio)return;ctx=ctx||new audio();if(ctx.state==='suspended')ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.13,ctx.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.23)}
+function update(){scoreEl.textContent=score;streakEl.textContent=streak;bestEl.textContent=best}
+function clear(){tiles.forEach(t=>t.el.remove());tiles=[]}
+function stop(text){running=false;cancelAnimationFrame(raf);msg.textContent=text}
+function start(){cancelAnimationFrame(raf);clear();score=0;streak=0;speed=1850;spawn=0;last=0;running=true;update();msg.textContent='בהצלחה! 🎵';raf=requestAnimationFrame(loop)}
+function addTile(){const lane=Math.floor(Math.random()*4),el=document.createElement('button');el.className='tile';el.type='button';el.setAttribute('aria-label','אריח לנגינה');lanes[lane].appendChild(el);const t={el,lane,y:-90,hit:false};tiles.push(t);el.addEventListener('pointerdown',e=>{e.preventDefault();if(!running||t.hit)return;const line=game.clientHeight-45;if(t.y+78<line-110||t.y>line+40){return}t.hit=true;el.classList.add('hit');score+=10+Math.min(streak,20);streak++;tone([392,440,494,523,587,659,784][score/10%7|0]);setTimeout(()=>el.remove(),70);update();msg.textContent=streak%5===0?'רצף מדהים! ✨':'כל הכבוד!';});}
+function loop(ts){if(!running)return;if(!last)last=ts;const dt=Math.min(40,ts-last);last=ts;spawn+=dt;if(spawn>Math.max(560,speed)){spawn=0;addTile()}const h=game.clientHeight,line=h-45;for(const t of [...tiles]){if(t.hit){tiles=tiles.filter(x=>x!==t);continue}t.y+=dt*(h+100)/speed;t.el.style.top=t.y+'px';if(t.y>line+15){t.el.remove();tiles=tiles.filter(x=>x!==t);streak=0;update();stop('פספסת אריח! הניקוד שלך: '+score+' · לחצי להתחלה למשחק נוסף');return}}if(score>0&&score%100===0)speed=Math.max(950,1850-score*2);raf=requestAnimationFrame(loop)}
+document.getElementById('start').addEventListener('click',start);document.getElementById('restart').addEventListener('click',start);
+window.addEventListener('keydown',e=>{if(!running)return;const n={'a':0,'s':1,'d':2,'f':3,'ArrowLeft':0,'ArrowDown':1,'ArrowUp':2,'ArrowRight':3}[e.key];if(n===undefined)return;const lane=lanes[n],candidates=tiles.filter(t=>t.lane===n&&!t.hit).sort((a,b)=>b.y-a.y);if(candidates[0])candidates[0].el.click()});
+const observer=new MutationObserver(()=>{if(!running&&score>best){best=score;localStorage.setItem('pianoWorldBest',best);update()}});observer.observe(game,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>
