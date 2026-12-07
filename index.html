@@ -22,7 +22,7 @@ main{width:min(1000px,94vw);margin:auto;padding:24px 0 36px}.top{text-align:cent
 <header class="top"><div class="logo">Piano <span>World</span> 🎹</div><p class="sub">בחרי מנגינה, תפסי את הקצב והפכי לכוכבת פסנתר! ✨</p></header>
 <section class="panel">
 <div class="setup">
-<label class="field">🎼 בחירת שיר<select id="song"><option value="ode">אודה לשמחה · Ode to Joy</option><option value="twinkle">נצנץ כוכב קטן · Twinkle Twinkle</option><option value="frere">אחינו יעקב · Frère Jacques</option><option value="mary">למרי היה טלה קטן · Mary Had a Little Lamb</option><option value="original">מסע לילי · מנגינה מקורית</option></select></label>
+<label class="field">🎼 בחירת שיר<select id="song"><option value="ode">אודה לשמחה · Ode to Joy</option><option value="twinkle">נצנץ כוכב קטן · Twinkle Twinkle</option><option value="frere">אחינו יעקב · Frère Jacques</option><option value="mary">למרי היה טלה קטן · Mary Had a Little Lamb</option><option value="original">מסע לילי · מנגינה מקורית</option><option value="asItWas">Harry Styles – As It Was · תרגול מקורי</option><option value="antiHero">Taylor Swift – Anti-Hero · תרגול מקורי</option><option value="uptownFunk">Bruno Mars – Uptown Funk · תרגול מקורי</option><option value="flowers">Miley Cyrus – Flowers · תרגול מקורי</option><option value="firework">Katy Perry – Firework · תרגול מקורי</option><option value="shapeOfYou">Ed Sheeran – Shape of You · תרגול מקורי</option></select></label>
 <label class="field">⚡ רמת קושי<select id="difficulty"><option value="easy">קלילה</option><option value="normal" selected>רגילה</option><option value="hard">מאתגרת</option></select></label>
 <label class="field tempo-field">🎚️ קצב השיר <span><b id="tempoValue">70%</b></span>
 <input id="tempo" type="range" min="50" max="120" step="5" value="70" aria-label="מהירות השיר">
@@ -33,13 +33,13 @@ main{width:min(1000px,94vw);margin:auto;padding:24px 0 36px}.top{text-align:cent
 </div>
 <div class="controls"><button class="btn" id="start">▶ התחלת משחק</button><button class="btn secondary" id="pause" disabled>Ⅱ השהיה</button><button class="btn secondary" id="sound">🔊 צליל פעיל</button></div>
 <div class="message" id="message" aria-live="polite">בחרי שיר ורמת קושי, ואז לחצי על התחלת משחק 🎶</div>
-<div class="progress"><span id="progress"></span></div><div class="song-info" id="songInfo">המנגינות במשחק הן יצירות בנחלת הכלל או יצירות מקוריות.</div>
+<div class="progress"><span id="progress"></span></div><div class="song-info" id="songInfo">לששת השירים המסחריים: תרגילי פסנתר מקוריים בלבד, לא המנגינות המקוריות.</div>
 <div class="game-wrap"><div class="game" id="game" aria-label="ארבעה נתיבי משחק">
 <div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div><div class="hitline"></div>
 </div><div class="lane-labels"><span>A / ←</span><span>S / ↓</span><span>D / ↑</span><span>F / →</span></div></div>
 <p class="hint">לחצי על האריח כשהוא מגיע לקו המקווקו, או השתמשי במקשים A · S · D · F.</p>
 </section>
-<p class="footer">Piano World · משחק מוזיקלי מקורי. שירים מסחריים יתווספו רק עם רישיון מתאים.</p>
+<p class="footer">Piano World · משחק מוזיקלי מקורי. שמות השירים משמשים לבחירה בלבד; התרגילים כאן מקוריים ואינם תווים או הקלטות של השירים.</p>
 </main>
 <script>
 (()=> {
@@ -49,7 +49,13 @@ ode:{name:'אודה לשמחה',bpm:112,notes:[2,2,3,0,0,3,2,2,3,0,0,3,2,2,3,0,0
 twinkle:{name:'נצנץ כוכב קטן',bpm:100,notes:[0,0,2,2,3,3,2,1,1,0,0,3,2,2,1,1,0,0,2,2,3,3,2,1,1,0,0]},
 frere:{name:'אחינו יעקב',bpm:108,notes:[0,1,2,0,0,1,2,0,2,3,0,2,2,3,0,2,0,2,0,0,2,3,0,2,0,2,0,0]},
 mary:{name:'למרי היה טלה קטן',bpm:116,notes:[2,1,0,1,2,2,2,1,1,1,2,3,3,2,1,0,1,2,2,2,2,1,1,2,1,0]},
-original:{name:'מסע לילי',bpm:106,notes:[0,2,3,1,2,0,1,3,2,1,0,3,1,2,0,2,3,1,0,2,1,3,2,0,1,3,0,2]}
+original:{name:'מסע לילי',bpm:106,notes:[0,2,3,1,2,0,1,3,2,1,0,3,1,2,0,2,3,1,0,2,1,3,2,0,1,3,0,2]},
+asItWas:{name:'Harry Styles – As It Was · תרגול מקורי',bpm:108,notes:[0,2,1,3,2,1,0,3,1,2,3,0,2,1,3,2,0,1,2,3]},
+antiHero:{name:'Taylor Swift – Anti-Hero · תרגול מקורי',bpm:96,notes:[2,1,3,0,1,2,0,3,2,1,0,2,3,1,0,3,2,1,2,0]},
+uptownFunk:{name:'Bruno Mars – Uptown Funk · תרגול מקורי',bpm:118,notes:[0,0,2,3,1,1,3,2,0,2,0,3,1,1,2,3,0,2,1,3]},
+flowers:{name:'Miley Cyrus – Flowers · תרגול מקורי',bpm:104,notes:[1,3,2,0,2,1,3,0,1,2,0,3,2,1,0,2,3,1,2,0]},
+firework:{name:'Katy Perry – Firework · תרגול מקורי',bpm:112,notes:[0,1,3,2,0,2,3,1,0,1,2,3,1,0,2,3,0,1,3,2]},
+shapeOfYou:{name:'Ed Sheeran – Shape of You · תרגול מקורי',bpm:110,notes:[2,0,1,3,1,2,0,3,2,1,3,0,1,2,0,3,1,2,3,0]}
 };
 const frequencies=[261.63,293.66,329.63,392.00],keys=['a','s','d','f'];
 let score=0,streak=0,best=0,running=false,paused=false,tiles=[],raf=0,last=0,elapsed=0,spawned=0,judged=0,hit=0,soundOn=true,ctx=null,chart=[],speed=1,travel=1750,tempoScale=.7;
